@@ -7,9 +7,7 @@ import Image from "next/image";
 import BorrowButton from "@/app/Component/BorrowButton";
 import PageLoader from "@/app/Component/PageLoader";
 
-const BookDetailsPage = async ({ params }) => {
-  const { id } = await params;
-
+const BookDetailsPage = ({ params }) => {
   return (
     <Suspense
       fallback={
@@ -20,16 +18,17 @@ const BookDetailsPage = async ({ params }) => {
         </main>
       }
     >
-      <BookDetails id={id} />
+      <BookDetails params={params} />
     </Suspense>
   );
 };
 
-async function BookDetails({ id }) {
+async function BookDetails({ params }) {
+  // Await params inside the Suspense boundary so the page shell can prerender
+  const { id } = await params;
+
   // Fetch single book from backend
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/allbooks/${id}`, {
-    cache: "no-store",
-  });
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/allbooks/${id}`);
 
   // Handle book not found
   if (res.status === 404) {

@@ -5,10 +5,10 @@ import { authClient } from "@/lib/auth-client";
 
 const quickLinks = [
   { name: "Home", href: "/" },
-  { name: "All Books", href: "/books" },
-  { name: "Add Book", href: "/add-book", private: true },
-  { name: "My Books", href: "/my-books", private: true },
-  { name: "My Borrows", href: "/my-borrows", private: true },
+  { name: "All Books", href: "/all-books" },
+  { name: "Add Book", href: "/add-book" },
+  { name: "My Books", href: "/my-books" },
+  { name: "My Borrows", href: "/my-borrows" },
 ];
 
 export default function FooterQuickLinks() {

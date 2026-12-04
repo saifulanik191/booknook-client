@@ -9,11 +9,10 @@ async function getCopyrightYear() {
 }
 
 const exploreLinks = [
-  { name: "Fiction", href: "/books?category=fiction" },
-  { name: "Science", href: "/books?category=science" },
-  { name: "Technology", href: "/books?category=technology" },
-  { name: "History", href: "/books?category=history" },
-  { name: "Biography", href: "/books?category=biography" },
+  { name: "Fiction", href: "/all-books" },
+  { name: "Science", href: "/all-books" },
+  { name: "History", href: "/all-books" },
+  { name: "Productivity", href: "/all-books" },
 ];
 
 export default async function Footer() {
@@ -145,11 +144,11 @@ export default async function Footer() {
             </p>
 
             <div className="flex gap-6 text-sm text-gray-500">
-              <Link href="/privacy-policy" className="hover:text-amber-500">
+              <Link href="/" className="hover:text-amber-500">
                 Privacy Policy
               </Link>
 
-              <Link href="/terms" className="hover:text-amber-500">
+              <Link href="/" className="hover:text-amber-500">
                 Terms of Service
               </Link>
             </div>

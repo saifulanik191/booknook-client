@@ -1,19 +1,12 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import FooterQuickLinks from "./FooterQuickLinks";
 
 async function getCopyrightYear() {
   "use cache";
   return new Date().getFullYear();
 }
-
-const quickLinks = [
-  { name: "Home", href: "/" },
-  { name: "All Books", href: "/books" },
-  { name: "Add Book", href: "/add-book" },
-  { name: "My Books", href: "/my-books" },
-  { name: "My Borrows", href: "/my-borrows" },
-];
 
 const exploreLinks = [
   { name: "Fiction", href: "/books?category=fiction" },
@@ -88,18 +81,7 @@ export default async function Footer() {
               Quick Links
             </h3>
 
-            <ul className="space-y-3">
-              {quickLinks.map((link) => (
-                <li key={link.name}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-gray-400 transition-colors hover:text-amber-500"
-                  >
-                    {link.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <FooterQuickLinks />
           </div>
 
           {/* Explore Categories */}

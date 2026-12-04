@@ -14,9 +14,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { toast } from "@/components/ui/toast";
+import { authFetch } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
-
-const API_URL = "http://localhost:8000";
 
 const MyBorrowsPage = () => {
   const { data: session, isPending } = authClient.useSession();
@@ -31,7 +30,7 @@ const MyBorrowsPage = () => {
 
     let ignore = false;
 
-    fetch(`${API_URL}/my-borrows?email=${encodeURIComponent(user.email)}`)
+    authFetch("/my-borrows")
       .then((res) => {
         if (!res.ok) throw new Error("Could not load your borrowed books.");
         return res.json();
@@ -74,12 +73,8 @@ const MyBorrowsPage = () => {
     setReturningId(borrow._id);
 
     try {
-      const res = await fetch(`${API_URL}/return-book/${borrow._id}`, {
+      const res = await authFetch(`/return-book/${borrow._id}`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email: user.email }),
       });
       const data = await res.json().catch(() => ({}));
 

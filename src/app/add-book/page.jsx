@@ -13,10 +13,9 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
+import { authFetch } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
-
-const API_URL = "http://localhost:8000/add-book";
 
 const categories = ["Fiction", "Science", "History", "Productivity", "Others"];
 
@@ -86,7 +85,7 @@ export default function AddBookPage() {
     setIsSubmitting(true);
 
     try {
-      const res = await fetch(API_URL, {
+      const res = await authFetch("/add-book", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

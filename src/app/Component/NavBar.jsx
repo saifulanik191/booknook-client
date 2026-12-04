@@ -21,9 +21,9 @@ import ModeToggle from "./ModeToggle";
 const navLinks = [
   { name: "Home", href: "/" },
   { name: "All Books", href: "/all-books" },
-  { name: "Add Book", href: "/add-book" },
-  { name: "My Books", href: "/my-books" },
-  { name: "My Borrows", href: "/my-borrows" },
+  { name: "Add Book", href: "/add-book", private: true },
+  { name: "My Books", href: "/my-books", private: true },
+  { name: "My Borrows", href: "/my-borrows", private: true },
 ];
 
 export default function Navbar() {
@@ -31,6 +31,9 @@ export default function Navbar() {
 
   const { data: session } = authClient.useSession();
   const user = session?.user;
+
+  // Private links are only shown to signed-in users.
+  const links = navLinks.filter((link) => !link.private || user);
 
   const handleSignOut = () => {
     authClient.signOut();
@@ -52,7 +55,7 @@ export default function Navbar() {
 
         {/* Desktop Navigation */}
         <div className="hidden items-center gap-7 lg:flex">
-          {navLinks.map((link) => (
+          {links.map((link) => (
             <Link
               key={link.name}
               href={link.href}
@@ -141,7 +144,7 @@ export default function Navbar() {
 
                 {/* Mobile Links */}
                 <div className="flex flex-col gap-4">
-                  {navLinks.map((link) => (
+                  {links.map((link) => (
                     <Link
                       key={link.name}
                       href={link.href}
@@ -155,21 +158,42 @@ export default function Navbar() {
 
                 {/* Mobile Auth Buttons */}
                 <div className="flex flex-col gap-3 border-t pt-5">
-                  <Button
-                    variant="outline"
-                    nativeButton={false}
-                    render={<Link href="/login" />}
-                  >
-                    Login
-                  </Button>
+                  {user ? (
+                    <>
+                      <div className="px-1">
+                        <p className="text-sm font-medium">{user.name}</p>
+                        <p className="text-xs text-gray-500">{user.email}</p>
+                      </div>
 
-                  <Button
-                    nativeButton={false}
-                    render={<Link href="/register" />}
-                    className="bg-amber-600 text-white hover:bg-amber-700"
-                  >
-                    Register
-                  </Button>
+                      <Button
+                        onClick={() => {
+                          handleSignOut();
+                          setOpen(false);
+                        }}
+                        variant="destructive"
+                      >
+                        Sign Out
+                      </Button>
+                    </>
+                  ) : (
+                    <>
+                      <Button
+                        variant="outline"
+                        nativeButton={false}
+                        render={<Link href="/login" />}
+                      >
+                        Login
+                      </Button>
+
+                      <Button
+                        nativeButton={false}
+                        render={<Link href="/register" />}
+                        className="bg-amber-600 text-white hover:bg-amber-700"
+                      >
+                        Register
+                      </Button>
+                    </>
+                  )}
                 </div>
               </div>
             </SheetContent>

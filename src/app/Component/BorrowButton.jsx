@@ -14,9 +14,8 @@ import {
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
+import { authFetch } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
-
-const API_URL = "http://localhost:8000";
 
 const readOnlyClass =
   "h-10 rounded-md border-[#E5DECD] dark:border-[#34503F] bg-[#F6F1E7] dark:bg-[#1F3529] px-3 text-sm text-[#6E7568] dark:text-[#C8B8A5] placeholder:text-[#8A8574] focus-visible:border-[#E5DECD] focus-visible:ring-0";
@@ -70,14 +69,13 @@ const BorrowButton = ({ book }) => {
     setIsBorrowing(true);
 
     try {
-      const res = await fetch(`${API_URL}/borrow-book`, {
+      const res = await authFetch("/borrow-book", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
           bookId: book._id,
-          userEmail: user.email,
         }),
       });
       const data = await res.json().catch(() => ({}));

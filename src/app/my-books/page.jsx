@@ -30,10 +30,9 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
+import { authFetch } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
-
-const API_URL = "http://localhost:8000";
 
 const categories = ["Fiction", "Science", "History", "Productivity", "Others"];
 
@@ -61,7 +60,7 @@ const MyBooksPage = () => {
 
     let ignore = false;
 
-    fetch(`${API_URL}/my-books?email=${encodeURIComponent(user.email)}`)
+    authFetch("/my-books")
       .then((res) => {
         if (!res.ok) throw new Error("Could not load your books.");
         return res.json();
@@ -118,10 +117,9 @@ const MyBooksPage = () => {
     setIsDeleting(true);
 
     try {
-      const res = await fetch(
-        `${API_URL}/delete-book/${deletingBook._id}?email=${encodeURIComponent(user.email)}`,
-        { method: "DELETE" },
-      );
+      const res = await authFetch(`/delete-book/${deletingBook._id}`, {
+        method: "DELETE",
+      });
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
@@ -404,7 +402,7 @@ function EditBookDialog({ book, owner, onClose, onSaved }) {
     setIsSaving(true);
 
     try {
-      const res = await fetch(`${API_URL}/update-book/${book._id}`, {
+      const res = await authFetch(`/update-book/${book._id}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",

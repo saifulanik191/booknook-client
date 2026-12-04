@@ -27,7 +27,7 @@ const BookDetailsPage = async ({ params }) => {
 
 async function BookDetails({ id }) {
   // Fetch single book from backend
-  const res = await fetch(`http://localhost:8000/allbooks/${id}`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/allbooks/${id}`, {
     cache: "no-store",
   });
 

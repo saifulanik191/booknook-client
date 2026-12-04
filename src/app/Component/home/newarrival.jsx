@@ -4,7 +4,7 @@ import { ArrowRight, ArrowUpRight, BookOpen } from "lucide-react";
 
 const NewArrivals = async () => {
   // Step 1: Fetch latest 6 books from backend
-  const res = await fetch("http://localhost:8000/latest-books", {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/latest-books`, {
     cache: "no-store",
   });
 
@@ -33,7 +33,9 @@ const NewArrivals = async () => {
 
             <h2 className="mt-5 max-w-[640px] font-display text-[clamp(2.3rem,3.8vw,3.5rem)] leading-[1.06] font-medium tracking-[-0.02em] text-[#1E3A2C] dark:text-[#F5F1E8]">
               New to the{" "}
-              <span className="italic text-[#C26246] dark:text-[#D98A64]">nook.</span>
+              <span className="italic text-[#C26246] dark:text-[#D98A64]">
+                nook.
+              </span>
             </h2>
 
             <p className="mt-4 text-[14px] leading-[1.8] text-[#6E7568] dark:text-[#C8B8A5]">

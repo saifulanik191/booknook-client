@@ -22,7 +22,7 @@ const AllBookPage = () => {
 };
 
 async function BooksSection() {
-  const res = await fetch("http://localhost:8000/allbooks");
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/allbooks`);
   const books = await res.json();
 
   return (
@@ -39,7 +39,9 @@ async function BooksSection() {
 
           <h1 className="mt-5 max-w-[640px] font-display text-[clamp(2.3rem,3.8vw,3.5rem)] leading-[1.06] font-medium tracking-[-0.02em] text-[#1E3A2C] dark:text-[#F5F1E8]">
             Every shelf holds a story worth{" "}
-            <span className="italic text-[#C26246] dark:text-[#D98A64]">opening.</span>
+            <span className="italic text-[#C26246] dark:text-[#D98A64]">
+              opening.
+            </span>
           </h1>
 
           <p className="mt-4 max-w-[480px] text-[14px] leading-[1.8] text-[#6E7568] dark:text-[#C8B8A5]">

@@ -63,7 +63,8 @@ export default function RegisterPage() {
         toast.add({
           type: "error",
           title: "Could not create your account",
-          description: error.message || "Please check your details and try again.",
+          description:
+            error.message || "Please check your details and try again.",
         });
         return;
       }

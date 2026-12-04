@@ -4,6 +4,8 @@ import { useState } from "react";
 import Image from "next/image";
 import { BookOpen, Loader2Icon } from "lucide-react";
 
+import { TableCell, TableRow } from "@/components/ui/table";
+
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",
@@ -27,9 +29,9 @@ const BorrowCard = ({ borrow, onReturn, isReturning = false }) => {
   const showCover = Boolean(image) && !coverFailed;
 
   return (
-    <tr className="border-b border-[#E5DECD] transition-colors last:border-b-0 hover:bg-[#F6F1E7]/60 dark:border-[#34503F] dark:hover:bg-[#2A4436]/40">
+    <TableRow className="border-[#E5DECD] hover:bg-[#F6F1E7]/60 dark:border-[#34503F] dark:hover:bg-[#2A4436]/40">
       {/* Image */}
-      <td className="px-4 py-4 sm:px-6">
+      <TableCell className="px-4 py-4 sm:px-6">
         <div className="relative h-16 w-11 shrink-0 overflow-hidden rounded-md bg-[#EFE9DC] dark:bg-[#223A2D]">
           {showCover ? (
             <Image
@@ -50,33 +52,33 @@ const BorrowCard = ({ borrow, onReturn, isReturning = false }) => {
             </div>
           )}
         </div>
-      </td>
+      </TableCell>
 
       {/* Title */}
-      <td className="px-4 py-4 sm:px-6">
+      <TableCell className="px-4 py-4 sm:px-6">
         <p className="max-w-[220px] truncate text-[14px] font-medium text-[#1E3A2C] dark:text-[#F5F1E8] sm:max-w-[320px]">
           {title}
         </p>
-      </td>
+      </TableCell>
 
       {/* Borrow date */}
-      <td
+      <TableCell
         suppressHydrationWarning
         className="px-4 py-4 text-[13px] text-[#3E4A3C] dark:text-[#C8B8A5] sm:px-6"
       >
         {formatDate(borrowDate)}
-      </td>
+      </TableCell>
 
       {/* Return date */}
-      <td
+      <TableCell
         suppressHydrationWarning
         className="px-4 py-4 text-[13px] text-[#3E4A3C] dark:text-[#C8B8A5] sm:px-6"
       >
         {formatDate(returnDate)}
-      </td>
+      </TableCell>
 
       {/* Action */}
-      <td className="px-4 py-4 sm:px-6">
+      <TableCell className="px-4 py-4 sm:px-6">
         <div className="flex items-center justify-end">
           <button
             type="button"
@@ -88,8 +90,8 @@ const BorrowCard = ({ borrow, onReturn, isReturning = false }) => {
             {isReturning ? "Returning..." : "Return Book"}
           </button>
         </div>
-      </td>
-    </tr>
+      </TableCell>
+    </TableRow>
   );
 };
 

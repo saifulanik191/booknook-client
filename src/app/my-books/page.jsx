@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 
 import MyBookCard from "@/app/Component/MyBookCard";
-import BorrowCard from "@/app/Component/BorrowCard";
 import PageLoader from "@/app/Component/PageLoader";
 import {
   AlertDialog,
@@ -57,10 +56,6 @@ const MyBooksPage = () => {
   const [deletingBook, setDeletingBook] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const [borrowsResult, setBorrowsResult] = useState(null);
-  const [borrowsReloadKey, setBorrowsReloadKey] = useState(0);
-  const [returningId, setReturningId] = useState(null);
-
   useEffect(() => {
     if (!user?.email) return;
 
@@ -93,101 +88,14 @@ const MyBooksPage = () => {
     };
   }, [user?.email, reloadKey]);
 
-  useEffect(() => {
-    if (!user?.email) return;
-
-    let ignore = false;
-
-    fetch(`${API_URL}/my-borrows?email=${encodeURIComponent(user.email)}`)
-      .then((res) => {
-        if (!res.ok) throw new Error("Could not load your borrowed books.");
-        return res.json();
-      })
-      .then((borrows) => {
-        if (ignore) return;
-        setBorrowsResult({
-          email: user.email,
-          borrows: Array.isArray(borrows) ? borrows : [],
-          error: "",
-        });
-      })
-      .catch((error) => {
-        if (ignore) return;
-        setBorrowsResult({
-          email: user.email,
-          borrows: [],
-          error: error.message || "Could not load your borrowed books.",
-        });
-      });
-
-    return () => {
-      ignore = true;
-    };
-  }, [user?.email, borrowsReloadKey]);
-
   const hasLoaded = Boolean(user?.email) && result?.email === user?.email;
   const books = hasLoaded ? result.books : [];
   const loadError = hasLoaded ? result.error : "";
   const isLoading = Boolean(user?.email) && !hasLoaded;
 
-  const hasBorrowsLoaded =
-    Boolean(user?.email) && borrowsResult?.email === user?.email;
-  const borrows = hasBorrowsLoaded ? borrowsResult.borrows : [];
-  const borrowsError = hasBorrowsLoaded ? borrowsResult.error : "";
-  const isBorrowsLoading = Boolean(user?.email) && !hasBorrowsLoaded;
-
   const handleRetry = () => {
     setResult(null);
     setReloadKey((key) => key + 1);
-  };
-
-  const handleBorrowsRetry = () => {
-    setBorrowsResult(null);
-    setBorrowsReloadKey((key) => key + 1);
-  };
-
-  const handleReturn = async (borrow) => {
-    if (!user?.email) return;
-
-    setReturningId(borrow._id);
-
-    try {
-      const res = await fetch(`${API_URL}/return-book/${borrow._id}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email: user.email }),
-      });
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        throw new Error(data.message || "Could not return the book.");
-      }
-
-      setBorrowsResult((previous) => {
-        if (!previous || previous.email !== user.email) return previous;
-
-        return {
-          ...previous,
-          borrows: previous.borrows.filter((item) => item._id !== borrow._id),
-        };
-      });
-
-      toast.add({
-        type: "success",
-        title: "Book returned",
-        description: `"${borrow.title}" is back on the shelf.`,
-      });
-    } catch (error) {
-      toast.add({
-        type: "error",
-        title: "Something went wrong",
-        description: error.message || "Could not return the book.",
-      });
-    } finally {
-      setReturningId(null);
-    }
   };
 
   const handleBookSaved = (updatedBook) => {
@@ -402,141 +310,6 @@ const MyBooksPage = () => {
           </>
         )}
       </section>
-
-      {/* Borrowed books */}
-      {!isPending && user && (
-        <section className="page-shell pb-14 lg:pb-20">
-          <div className="border-t border-[#E5DECD] pt-10 dark:border-[#34503F] lg:pt-12">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <div className="flex items-center gap-3">
-                  <span className="h-px w-7 bg-[#C26246]" />
-                  <p className="text-[11px] uppercase tracking-[0.18em] text-[#5C675A] dark:text-[#A4C3AC]">
-                    In your hands
-                  </p>
-                </div>
-
-                <h2 className="mt-4 font-display text-[clamp(1.9rem,2.8vw,2.4rem)] leading-[1.08] font-medium tracking-[-0.02em] text-[#1E3A2C] dark:text-[#F5F1E8]">
-                  Borrowed books
-                </h2>
-
-                <p className="mt-3 max-w-[480px] text-[14px] leading-[1.8] text-[#6E7568] dark:text-[#C8B8A5]">
-                  One book at a time — return it when you&apos;re ready for the
-                  next.
-                </p>
-              </div>
-
-              <Link
-                href="/all-books"
-                className="inline-flex h-10 w-fit items-center border border-[#D8D2C4] px-4 text-[12.5px] font-medium text-[#22392C] transition-colors hover:border-[#22392C] hover:bg-[#F6F1E7] dark:border-[#3A5747] dark:text-[#E9E4D8] dark:hover:border-[#F4F1E7] dark:hover:bg-[#2A4436]"
-              >
-                Browse the shelves
-              </Link>
-            </div>
-
-            {isBorrowsLoading ? (
-              <PageLoader label="Checking your borrowed books" />
-            ) : borrowsError ? (
-              <div className="mt-7 border border-[#E9C9C1] bg-[#FFFDF6] px-6 py-10 text-center dark:border-[#6B3A2E] dark:bg-[#20372B]">
-                <h3 className="font-display text-[20px] leading-tight text-[#1E3A2C] dark:text-[#F5F1E8]">
-                  We couldn&apos;t check your borrowed books.
-                </h3>
-                <p className="mx-auto mt-2 max-w-[360px] text-[13.5px] leading-[1.8] text-[#6E7568] dark:text-[#C8B8A5]">
-                  {borrowsError}
-                </p>
-                <button
-                  type="button"
-                  onClick={handleBorrowsRetry}
-                  className="mt-5 inline-flex h-10 items-center border border-[#D8D2C4] px-5 text-[13px] font-medium text-[#22392C] transition-colors hover:border-[#22392C] hover:bg-[#F6F1E7] dark:border-[#3A5747] dark:text-[#E9E4D8] dark:hover:border-[#F4F1E7] dark:hover:bg-[#2A4436]"
-                >
-                  Try again
-                </button>
-              </div>
-            ) : borrows.length === 0 ? (
-              <div className="mt-7 border border-dashed border-[#D8D2C4] bg-[#FFFDF6] px-6 py-12 text-center dark:border-[#34503F] dark:bg-[#20372B]">
-                <BookOpen
-                  className="mx-auto size-8 text-[#8FA36A] dark:text-[#A4C3AC]"
-                  strokeWidth={1.3}
-                  aria-hidden="true"
-                />
-                <h3 className="mt-3 font-display text-[22px] leading-tight text-[#1E3A2C] dark:text-[#F5F1E8]">
-                  No borrowed books right now.
-                </h3>
-                <p className="mx-auto mt-2 max-w-[360px] text-[14px] leading-[1.8] text-[#6E7568] dark:text-[#C8B8A5]">
-                  Find a title on the shelves and borrow it — it will show up
-                  here.
-                </p>
-                <Link
-                  href="/all-books"
-                  className="mt-5 inline-flex h-10 items-center bg-[#22392C] px-5 text-[13px] font-medium text-[#F7F3EA] transition-colors hover:bg-[#2E4A38] dark:bg-[#F4F1E7] dark:text-[#172820] dark:hover:bg-[#FFFDF6]"
-                >
-                  Find your next read
-                </Link>
-              </div>
-            ) : (
-              <>
-                <p className="mt-7 flex items-center gap-2.5 text-[11px] tracking-[0.06em] text-[#5C675A] dark:text-[#A4C3AC]">
-                  <span className="size-1.5 shrink-0 rounded-full bg-[#8FA36A]" />
-                  {borrows.length} {borrows.length === 1 ? "book" : "books"}{" "}
-                  borrowed
-                </p>
-
-                <div className="mt-4 overflow-hidden rounded-xl border border-[#E5DECD] bg-[#FFFDF6] dark:border-[#34503F] dark:bg-[#20372B]">
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[760px] caption-bottom text-sm">
-                      <thead>
-                        <tr className="border-b border-[#E5DECD] dark:border-[#34503F]">
-                          <th
-                            scope="col"
-                            className="px-4 py-3.5 text-left text-[12px] font-medium tracking-[0.02em] text-[#6E7568] dark:text-[#C8B8A5] sm:px-6"
-                          >
-                            Image
-                          </th>
-                          <th
-                            scope="col"
-                            className="px-4 py-3.5 text-left text-[12px] font-medium tracking-[0.02em] text-[#6E7568] dark:text-[#C8B8A5] sm:px-6"
-                          >
-                            Title
-                          </th>
-                          <th
-                            scope="col"
-                            className="px-4 py-3.5 text-left text-[12px] font-medium tracking-[0.02em] text-[#6E7568] dark:text-[#C8B8A5] sm:px-6"
-                          >
-                            Borrow Date
-                          </th>
-                          <th
-                            scope="col"
-                            className="px-4 py-3.5 text-left text-[12px] font-medium tracking-[0.02em] text-[#6E7568] dark:text-[#C8B8A5] sm:px-6"
-                          >
-                            Return Date
-                          </th>
-                          <th
-                            scope="col"
-                            className="px-4 py-3.5 text-right text-[12px] font-medium tracking-[0.02em] text-[#6E7568] dark:text-[#C8B8A5] sm:px-6"
-                          >
-                            Action
-                          </th>
-                        </tr>
-                      </thead>
-
-                      <tbody>
-                        {borrows.map((borrow) => (
-                          <BorrowCard
-                            key={borrow._id}
-                            borrow={borrow}
-                            onReturn={handleReturn}
-                            isReturning={returningId === borrow._id}
-                          />
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </>
-            )}
-          </div>
-        </section>
-      )}
 
       {/* Edit book dialog */}
       {editingBook && (

@@ -98,7 +98,6 @@ export default function AddBookPage() {
       if (!res.ok) {
         throw new Error(result.message || "Could not add the book.");
       }
-      console.log(result);
 
       form.reset();
       setCopies("1");
@@ -117,7 +116,6 @@ export default function AddBookPage() {
     } finally {
       setIsSubmitting(false);
     }
-    console.log(data);
   };
 
   return (

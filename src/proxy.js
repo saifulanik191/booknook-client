@@ -1,13 +1,25 @@
 import { NextResponse } from "next/server";
-import { auth } from "./lib/auth";
+
+// Better Auth uses a `__Secure-` prefix on HTTPS and no prefix on HTTP.
+const SESSION_COOKIE_NAMES = [
+  "__Secure-better-auth.session_token",
+  "better-auth.session_token",
+];
 
 // Protect private pages before they are rendered.
-export async function proxy(request) {
-  const session = await auth.api.getSession({
-    headers: request.headers,
-  });
+//
+// Only the presence of the session cookie is checked here. Verifying the
+// session against MongoDB in the proxy made every navigation depend on a
+// database connection, and an intermittent Mongo error would redirect
+// signed-in users back to /login. The pages themselves call useSession(),
+// and every backend request verifies the JWT, so a stale/forged cookie
+// cannot read or change any data.
+export function proxy(request) {
+  const hasSessionCookie = SESSION_COOKIE_NAMES.some((name) =>
+    request.cookies.has(name),
+  );
 
-  if (!session?.user) {
+  if (!hasSessionCookie) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
@@ -18,5 +30,6 @@ export async function proxy(request) {
 // export default function proxy(request) { ... }
 
 export const config = {
-  matcher: ["/add-book", "/my-books", "/my-borrows", "/all-books/:path"],
+  // Book detail pages stay public; only the user's own pages need a session.
+  matcher: ["/add-book", "/my-books", "/my-borrows"],
 };

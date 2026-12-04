@@ -9,8 +9,10 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
-import { redirect } from "next/navigation";
+import { toast } from "@/components/ui/toast";
 
 import AuthShell from "@/app/Component/AuthShell";
 
@@ -41,18 +43,42 @@ const features = [
 ];
 
 export default function RegisterPage() {
+  const router = useRouter();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const handleEmailRegister = async (e) => {
     e.preventDefault();
+    setIsSubmitting(true);
+
     const formData = new FormData(e.target);
     const user = Object.fromEntries(formData.entries());
 
-    const { data, error } = await authClient.signUp.email({
-      ...user,
-    });
-    if (data) {
-      redirect("/login");
+    // Image is optional: don't send an empty string to Better Auth.
+    if (!user.image) delete user.image;
+
+    try {
+      const { error } = await authClient.signUp.email({ ...user });
+
+      if (error) {
+        toast.add({
+          type: "error",
+          title: "Could not create your account",
+          description: error.message || "Please check your details and try again.",
+        });
+        return;
+      }
+
+      // Signing up also signs the user in, so send them to the app.
+      router.replace("/");
+    } catch (error) {
+      toast.add({
+        type: "error",
+        title: "Could not create your account",
+        description: error.message || "Something went wrong. Please try again.",
+      });
+    } finally {
+      setIsSubmitting(false);
     }
-    if (error) console.log(error);
   };
 
   const handleGoogleRegister = async () => {
@@ -60,7 +86,14 @@ export default function RegisterPage() {
       provider: "google",
       callbackURL: "/",
     });
-    if (error) console.log(error);
+
+    if (error) {
+      toast.add({
+        type: "error",
+        title: "Could not continue with Google",
+        description: error.message || "Please try again.",
+      });
+    }
   };
 
   return (
@@ -133,7 +166,7 @@ export default function RegisterPage() {
           </Field>
           <Field>
             <FieldLabel htmlFor="image" className={labelClass}>
-              ImgURL
+              Image URL (optional)
             </FieldLabel>
             <Input
               id="image"
@@ -141,7 +174,6 @@ export default function RegisterPage() {
               name="image"
               placeholder="https..."
               className={inputClass}
-              required
             />
           </Field>
           <Field>
@@ -175,8 +207,12 @@ export default function RegisterPage() {
           </Field>
 
           <Field>
-            <Button type="submit" className={submitButtonClass}>
-              Register
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className={submitButtonClass}
+            >
+              {isSubmitting ? "Creating account..." : "Register"}
             </Button>
 
             <FieldDescription className="pt-2 text-center text-[13px] text-[#6E7568] dark:text-[#C8B8A5]">

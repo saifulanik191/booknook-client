@@ -23,6 +23,11 @@ const AllBookPage = () => {
 
 async function BooksSection() {
   const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/allbooks`);
+
+  if (!res.ok) {
+    throw new Error("Failed to load books");
+  }
+
   const books = await res.json();
 
   return (

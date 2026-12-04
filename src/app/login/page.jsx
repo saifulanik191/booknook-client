@@ -9,8 +9,10 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
-import { redirect } from "next/navigation";
+import { toast } from "@/components/ui/toast";
 
 import AuthShell from "@/app/Component/AuthShell";
 
@@ -40,19 +42,39 @@ const features = [
   },
 ];
 
-export default function SignUpPage() {
+export default function LoginPage() {
+  const router = useRouter();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const handleEmailLogin = async (e) => {
     e.preventDefault();
+    setIsSubmitting(true);
+
     const formData = new FormData(e.target);
     const user = Object.fromEntries(formData.entries());
 
-    const { data, error } = await authClient.signIn.email({
-      ...user,
-    });
-    if (data) {
-      redirect("/");
+    try {
+      const { error } = await authClient.signIn.email({ ...user });
+
+      if (error) {
+        toast.add({
+          type: "error",
+          title: "Could not sign in",
+          description: error.message || "Check your email and password.",
+        });
+        return;
+      }
+
+      router.replace("/");
+    } catch (error) {
+      toast.add({
+        type: "error",
+        title: "Could not sign in",
+        description: error.message || "Something went wrong. Please try again.",
+      });
+    } finally {
+      setIsSubmitting(false);
     }
-    if (error) console.log(error);
   };
 
   const handleGoogleLogin = async () => {
@@ -60,7 +82,14 @@ export default function SignUpPage() {
       provider: "google",
       callbackURL: "/",
     });
-    if (error) console.log(error);
+
+    if (error) {
+      toast.add({
+        type: "error",
+        title: "Could not sign in with Google",
+        description: error.message || "Please try again.",
+      });
+    }
   };
 
   return (
@@ -150,8 +179,12 @@ export default function SignUpPage() {
           </Field>
 
           <Field>
-            <Button type="submit" className={submitButtonClass}>
-              Login
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className={submitButtonClass}
+            >
+              {isSubmitting ? "Signing in..." : "Login"}
             </Button>
 
             <FieldDescription className="pt-2 text-center text-[13px] text-[#6E7568] dark:text-[#C8B8A5]">

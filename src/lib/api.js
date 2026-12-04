@@ -1,6 +1,8 @@
 import { authClient } from "@/lib/auth-client";
 
-const API_URL = "http://localhost:8000";
+const API_URL = (
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
+).replace(/\/+$/, "");
 
 // Fetch a protected API route with the signed-in user's JWT.
 export async function authFetch(path, options = {}) {
